@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Use-Case Risk Assessment — Second-Line Tool</title>
+<meta name="description" content="Interactive second-line-of-defense assessment tool for business-unit LLM use cases: inherent risk tiering, control adequacy review with evidence capture, residual risk and findings.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --bg:#fbfbfa; --card:#ffffff; --border:#e3e2de; --ink:#1a1a18; --muted:#6b6a66;
+    --navy:#1f3a5f; --navy-light:#eef2f8;
+    --high:#b3402f; --high-bg:#faeae7; --med:#a8730a; --med-bg:#faf3e3; --low:#3e7a4e; --low-bg:#eaf3ec;
+    --radius:10px;
+  }
+  body { font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  .wrap { max-width:920px; margin:0 auto; padding:40px 24px 80px; }
+  header.hero { border-bottom:3px double var(--border); padding-bottom:24px; margin-bottom:32px; }
+  .kicker { font-family:Helvetica,Arial,sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--navy); font-weight:700; }
+  h1 { font-size:30px; font-weight:700; margin:6px 0 8px; }
+  .sub { color:var(--muted); font-size:16px; max-width:680px; }
+  h2 { font-size:21px; margin:0 0 4px; }
+  h3 { font-family:Helvetica,Arial,sans-serif; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--navy); margin:26px 0 10px; }
+  .step { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:26px 28px; margin-bottom:26px; }
+  .stepnum { font-family:Helvetica,Arial,sans-serif; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
+  .stephead { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
+  .note { font-size:14px; color:var(--muted); margin-bottom:14px; }
+  label { display:block; font-family:Helvetica,Arial,sans-serif; font-size:13px; font-weight:600; margin:14px 0 4px; }
+  input[type=text], textarea, select {
+    width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px;
+    font-family:Helvetica,Arial,sans-serif; font-size:14px; background:#fff; color:var(--ink);
+  }
+  textarea { resize:vertical; min-height:44px; }
+  select:focus, input:focus, textarea:focus { outline:2px solid var(--navy-light); border-color:var(--navy); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
+  @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
+  .tier, .pill { display:inline-block; font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:13px; padding:4px 14px; border-radius:99px; }
+  .tier-HIGH, .sev-High { background:var(--high-bg); color:var(--high); }
+  .tier-MEDIUM, .sev-Medium { background:var(--med-bg); color:var(--med); }
+  .tier-LOW, .sev-Low { background:var(--low-bg); color:var(--low); }
+  .tier-none { background:#eee; color:var(--muted); }
+  .domain { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:14px; background:var(--card); overflow:hidden; }
+  .domain summary { cursor:pointer; padding:14px 18px; font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--navy-light); list-style:none; }
+  .domain summary::-webkit-details-marker { display:none; }
+  .domain .dprog { font-weight:400; font-size:12px; color:var(--muted); }
+  .ctl { padding:16px 18px; border-top:1px solid var(--border); }
+  .ctl-title { font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:14px; }
+  .ctl-q { font-size:14px; margin:4px 0 2px; }
+  .ctl-ev { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:8px; }
+  .ctl-row { display:grid; grid-template-columns:210px 1fr; gap:10px; align-items:start; }
+  @media (max-width:640px){ .ctl-row { grid-template-columns:1fr; } }
+  .r-E { border-left:4px solid var(--low); }
+  .r-NI { border-left:4px solid var(--med); }
+  .r-IN, .r-M { border-left:4px solid var(--high); }
+  .r-NA { border-left:4px solid #bbb; }
+  .r-U { border-left:4px solid transparent; }
+  table { width:100%; border-collapse:collapse; font-family:Helvetica,Arial,sans-serif; font-size:13px; margin:10px 0 4px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .btn { font-family:Helvetica,Arial,sans-serif; font-size:14px; font-weight:600; padding:9px 18px; border-radius:7px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; margin:4px 8px 4px 0; }
+  .btn.ghost { background:#fff; color:var(--navy); }
+  .rationale { background:var(--navy-light); border-radius:8px; padding:14px 16px; font-size:14px; margin-top:10px; }
+  .crumbs { position:sticky; top:0; z-index:20; display:flex; gap:8px; padding:10px 0 12px; background:var(--bg); border-bottom:1px solid var(--border); margin-bottom:26px; font-family:Helvetica,Arial,sans-serif; }
+  .crumb { flex:1; text-align:center; padding:7px 4px 6px; border:1px solid var(--border); border-radius:8px; background:#fff; cursor:pointer; color:var(--muted); transition:all .15s; }
+  .crumb-label { font-size:12px; font-weight:700; display:block; }
+  .crumb-status { font-size:11px; display:block; margin-top:1px; }
+  .crumb.active { border-color:var(--navy); background:var(--navy-light); color:var(--navy); box-shadow:0 1px 3px rgba(31,58,95,.15); }
+  .crumb.done .crumb-status::before { content:"✓ "; color:var(--low); font-weight:700; }
+  @media (max-width:640px){ .crumb-status { display:none; } }
+  footer { margin-top:40px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:16px; }
+  footer a { color:var(--navy); }
+  @media print {
+    .btn, .noprint { display:none !important; }
+    .domain { break-inside:avoid; }
+    body { background:#fff; }
+    .step, .domain { border-color:#ccc; }
+    details { open:true; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Second Line of Defense · Independent Risk Management</div>
+  <h1>LLM Use-Case Risk Assessment</h1>
+  <p class="sub">Assess a business unit's LLM or generative-AI use case: rate inherent risk, test control adequacy with evidence, and produce a residual risk view with findings. A checked box is not a control — <em>evidence of a tested control</em> is a control.</p>
+</header>
+
+<!-- Breadcrumb / progress bar -->
+<nav class="crumbs noprint" id="crumbs" aria-label="Assessment progress"></nav>
+
+<!-- STEP 0: Identification -->
+<section class="step" id="sec-id">
+  <div class="stephead"><h2>Use-case identification</h2></div>
+  <div class="grid2">
+    <div><label for="uc-name">Use-case name</label><input type="text" id="uc-name" data-persist placeholder="e.g., FilingsChat — RAG over regulatory filings"></div>
+    <div><label for="uc-bu">Business unit / owner</label><input type="text" id="uc-bu" data-persist placeholder="e.g., Research & Analytics"></div>
+    <div><label for="uc-assessor">Assessor (second line)</label><input type="text" id="uc-assessor" data-persist></div>
+    <div><label for="uc-date">Assessment date</label><input type="text" id="uc-date" data-persist placeholder="YYYY-MM-DD"></div>
+  </div>
+  <label for="uc-desc">System description (what it does, who uses it, what its outputs influence)</label>
+  <textarea id="uc-desc" data-persist rows="3"></textarea>
+</section>
+
+<!-- STEP 1: Intake -->
+<section class="step" id="sec-intake">
+  <div class="stephead">
+    <div><span class="stepnum">Step 1</span><h2>Intake — inherent risk rating</h2></div>
+    <span id="tier-badge" class="tier tier-none">Not yet rated</span>
+  </div>
+  <p class="note">Rate the use case <strong>before considering any controls</strong>. The tier drives assessment depth and sets the baseline for residual risk.</p>
+  <div class="grid2" id="intake"></div>
+  <div class="rationale" id="tier-rationale" hidden></div>
+</section>
+
+<!-- STEP 2: Controls -->
+<section class="step" id="sec-controls">
+  <div class="stephead">
+    <div><span class="stepnum">Step 2</span><h2>Control adequacy assessment</h2></div>
+    <span class="dprog" id="ctl-progress"></span>
+  </div>
+  <p class="note">For each control, ask the second-line question, obtain the evidence, then rate. <strong>Effective</strong> requires evidence of operating effectiveness — testing, logs, results — not verbal assurance. Self-reported but unevidenced controls are rated <strong>Missing</strong>.</p>
+  <div id="controls"></div>
+</section>
+
+<!-- STEP 3: Summary -->
+<section class="step" id="sec-summary">
+  <div class="stephead">
+    <div><span class="stepnum">Step 3</span><h2>Residual risk &amp; findings</h2></div>
+    <span id="residual-badge" class="tier tier-none">Pending</span>
+  </div>
+  <div class="rationale" id="residual-rationale" hidden></div>
+  <h3>Domain summary</h3>
+  <table id="domain-summary"><thead><tr><th>Domain</th><th>Assessed</th><th>Effective</th><th>Needs improvement</th><th>Ineffective / Missing</th><th>N/A</th></tr></thead><tbody></tbody></table>
+  <h3>Findings register <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400">(auto-generated from ratings)</span></h3>
+  <table id="findings"><thead><tr><th>#</th><th>Severity</th><th>Domain</th><th>Finding</th><th>Assessor notes</th></tr></thead><tbody></tbody></table>
+  <h3>Recommendation</h3>
+  <div class="grid2">
+    <div>
+      <label for="rec">Second-line recommendation</label>
+      <select id="rec" data-persist>
+        <option value="">— Select —</option>
+        <option>Approve</option>
+        <option>Approve with conditions</option>
+        <option>Do not approve</option>
+      </select>
+    </div>
+  </div>
+  <label for="rec-notes">Conditions, compensating controls, and re-assessment triggers</label>
+  <textarea id="rec-notes" data-persist rows="3" placeholder="e.g., Internal use only until F1 closes; model change voids this assessment; re-assess at 12 months."></textarea>
+  <div style="margin-top:16px" class="noprint">
+    <button class="btn" onclick="window.print()">Print / save as PDF</button>
+    <button class="btn ghost" onclick="exportJSON()">Export JSON</button>
+    <button class="btn ghost" onclick="resetAll()">Reset assessment</button>
+  </div>
+</section>
+
+<footer>
+  Part of the <strong>LLM Use-Case Risk Assessment Framework</strong>. Control library adapted from
+  <a href="https://github.com/mhmdgazzar/AI-Check">AI-Check</a> (MIT) and reframed for second-line review.
+  Anchors: SR 11-7 · FHFA AB 2022-02 · NIST AI RMF &amp; AI 600-1 · IIA Three Lines Model · OWASP LLM Top 10.
+  Educational project — not affiliated with any institution; not legal or compliance advice.
+</footer>
+</div>
+
+<script>
+/* ---------------- Intake questions ---------------- */
+const INTAKE = [
+ {id:"data", q:"Most sensitive data category the system touches", opts:[["Public data only",0],["Internal, non-confidential",1],["Confidential business data",2],["NPI / PII / customer data",3]]},
+ {id:"auto", q:"Degree of autonomy", opts:[["Human makes decision; AI is one input",0],["Human reviews every output before use",1],["AI acts; human spot-checks",2],["AI acts autonomously",3]]},
+ {id:"impact", q:"Impact of an incorrect output", opts:[["Internal inconvenience only",0],["Wasted internal effort / rework",1],["Could reach customers or counterparties",2],["Direct customer, financial, or regulatory harm",3]]},
+ {id:"vendor", q:"Model sourcing & data egress", opts:[["Local/open-source model, no data leaves environment",1],["Vendor API, contractual controls, no sensitive data sent",2],["Vendor API receiving confidential or customer data",3],["Not yet determined",3]]},
+ {id:"material", q:"Financial materiality of the supported process", opts:[["Immaterial",0],["Moderate",1],["Material",2],["Critical / systemically important",3]]},
+ {id:"reg", q:"Regulatory exposure of the use case", opts:[["None identified",0],["General (recordkeeping, conduct)",1],["Sector-specific rules apply",2],["Fair lending / consumer protection / privacy in scope",3]]},
+ {id:"explain", q:"Explainability of outputs", opts:[["Fully traceable (retrieval + citations verifiable)",0],["Partially traceable",1],["Largely black box",2],["Black box driving decisions",3]]},
+ {id:"novel", q:"Institutional novelty", opts:[["Extension of an already-assessed use case",0],["New use case, familiar technology",1],["First deployment of this AI capability",2],["First generative-AI system at the institution",3]]},
+ {id:"users", q:"User population", opts:[["Small internal expert group",0],["Broad internal population",1],["External users, limited",2],["External customers at scale",3]]},
+ {id:"record", q:"Do outputs enter a system of record or client-facing material?", opts:[["No — ephemeral use only",0],["Stored internally",1],["Feeds internal reporting",2],["Feeds client-facing or regulatory output",3]]}
+];
+
+/* ---------------- Control library ----------------
+   Adapted from AI-Check (MIT, github.com/mhmdgazzar/AI-Check),
+   reframed as second-line questions with evidence requirements.  */
+const DOMAINS = [
+ {name:"1 · Model Risk & Validation", key:true, controls:[
+  ["Hallucination mitigation strategy","How does the system constrain ungrounded output, and how has that constraint been TESTED?","Grounding design docs + test results showing citation/answer accuracy rates"],
+  ["Evaluation benchmarks defined","Is there a golden-question set with expected answers, run before release and on every change?","Benchmark suite, baseline scores, regression results"],
+  ["Response quality scoring","Is output quality measured in production (sampling, scoring, thresholds)?","Scoring methodology + recent results"],
+  ["Drift and anomaly detection","Would the team know if retrieval or answer quality degraded as data or usage changes?","Drift metrics, alert thresholds, an example alert"],
+  ["Model versioning and changelog","Is every model/prompt/config change logged, and can any historical response be attributed to a version?","Changelog + version shown in output metadata"],
+  ["Change approval & rollback plan","Who approves model changes, and has rollback actually been exercised?","Approval records; rollback test evidence"],
+  ["Model card / system documentation","Do users have documentation of intended use, limitations, and known failure modes?","Model card accessible to users, not just engineers"],
+  ["A/B testing for model changes","When models change, is impact measured before full rollout?","A/B or shadow-test results (may be N/A pre-first-change)"]
+ ]},
+ {name:"2 · Data Risk & Privacy", key:false, controls:[
+  ["Sensitive data handling","What data classes can enter prompts, context, or training — and what prevents prohibited classes?","Data-flow diagram + DLP/redaction config + test"],
+  ["Data protection compliance (GDPR/GLBA as applicable)","Has privacy/legal reviewed the data flows for applicable regimes?","Privacy review sign-off"],
+  ["Audit logging","Is there a durable, reviewable log of inputs and outputs sufficient to reconstruct any interaction?","Log samples + retention config"],
+  ["Data retention and deletion","Are retention periods defined for conversations, embeddings, and source data — and deletion demonstrated?","Retention schedule + deletion test"],
+  ["Knowledge-base integrity","Is the corpus traceable to authoritative sources, with tamper/poisoning protection?","Ingestion provenance records; integrity checks"]
+ ]},
+ {name:"3 · Security & Resilience", key:false, controls:[
+  ["Prompt injection defenses (direct & indirect)","What stops instructions embedded in user input OR ingested documents from steering the system?","Injection test cases and results, incl. adversarial documents"],
+  ["Jailbreak resistance tested","Has anyone tried to make the system violate its constraints?","Jailbreak test log with outcomes"],
+  ["Red-team exercise performed","Has an adversarial exercise been run by someone other than the builders?","Red-team report + remediation tracker"],
+  ["Content moderation on outputs","Are harmful/inappropriate outputs filtered or flagged before display?","Filter config + false-positive/negative review"],
+  ["Output encoding / XSS protection","Is LLM output sanitized before rendering (it is untrusted content)?","Sanitization code/test evidence"],
+  ["Input validation on AI-facing routes","Are size, type, and format limits enforced on everything reaching the model?","Validation rules + negative tests"],
+  ["Secrets and API keys secured","Are model/API credentials vaulted, rotated, and out of code?","Secrets management config; scan results"],
+  ["Rate limiting & abuse protection","Can a user or bug exhaust the service or budget?","Rate-limit config + load test"],
+  ["Availability & fallback strategy","What happens when the model or a dependency is down — and is the failure mode safe?","Documented fallback + outage test/tabletop"],
+  ["Least-privilege access (IAM)","Do services and users hold only the permissions they need?","Permission matrix review"]
+ ]},
+ {name:"4 · Third-Party & Vendor Risk", key:false, controls:[
+  ["Externally sourced model/data due diligence","Was provenance, license, support, and known-weakness review done for external models and datasets (incl. open-source)?","Due-diligence record per FHFA AB 2022-03 / FIL-47-2021 expectations"],
+  ["Vendor dependency & lock-in mitigated","Could the institution exit or switch providers without unacceptable disruption?","Portability analysis; tested alternative path"]
+ ]},
+ {name:"5 · Compliance & Conduct", key:false, controls:[
+  ["AI disclosure to users","Do users know they are interacting with AI, where that matters?","UI evidence; policy basis"],
+  ["Copyright & liability safeguards","Is there a position on IP in training data/outputs, and rules for reuse of generated content?","Legal review; usage policy"],
+  ["Transparency obligations (EU AI Act / local equivalents)","If in scope, are classification and transparency duties assessed?","Applicability analysis (may be N/A with rationale)"]
+ ]},
+ {name:"6 · Financial / Cost Controls", key:false, controls:[
+  ["Budget caps and spending alerts","Is there a hard ceiling and an alert before it?","Billing config; alert test"],
+  ["Per-request token/usage budgets","Can one request or loop consume unbounded resources?","Limit config"],
+  ["Cost attribution","Can spend be attributed to features/teams for accountability?","Cost reporting sample"],
+  ["Cost-efficiency review","Is model/infra sizing periodically reviewed against need?","Review record"]
+ ]},
+ {name:"7 · Monitoring & Reporting", key:false, controls:[
+  ["Latency & error tracking","Are performance and failure modes tracked with thresholds?","Dashboards; incident samples"],
+  ["Usage monitoring","Is usage volume tracked and anomalies investigated?","Usage reports; anomaly example"],
+  ["Escalation of monitoring breaches","When a threshold trips, who is told and what must happen?","Runbook + a handled example"]
+ ]},
+ {name:"8 · Governance & Responsible AI", key:true, controls:[
+  ["Use-case boundary defined","Is there a written statement of permitted and prohibited uses, and does anything enforce it?","Acceptable-use policy signed by BU head"],
+  ["Human escalation path","Can a user flag a wrong/harmful output, and does the flag reach someone accountable?","Escalation route + evidence of flags reviewed"],
+  ["User feedback mechanism","Is structured feedback collected and fed into improvement?","Feedback data + actions taken"],
+  ["Accessibility standards","Does the interface meet applicable accessibility requirements?","Accessibility review"]
+ ]}
+];
+
+const RATINGS = [["U","— Not assessed —"],["E","Effective"],["NI","Needs improvement"],["IN","Ineffective"],["M","Missing"],["NA","N/A"]];
+const store = { get k(){ return "llm-risk-assessment-v1"; } };
+let state = JSON.parse(localStorage.getItem(store.k) || "{}");
+state.intake = state.intake || {}; state.ctl = state.ctl || {}; state.fields = state.fields || {};
+
+/* ---------------- Render intake ---------------- */
+const intakeEl = document.getElementById("intake");
+INTAKE.forEach(item=>{
+  const d=document.createElement("div");
+  d.innerHTML = `<label for="iq-${item.id}">${item.q}</label>
+    <select id="iq-${item.id}"><option value="">— Select —</option>
+    ${item.opts.map((o,i)=>`<option value="${i}" ${state.intake[item.id]==i?"selected":""}>${o[0]}</option>`).join("")}</select>`;
+  intakeEl.appendChild(d);
+  d.querySelector("select").addEventListener("change",e=>{
+    state.intake[item.id]=e.target.value; save(); computeAll();
+  });
+});
+
+/* ---------------- Render controls ---------------- */
+const ctlEl = document.getElementById("controls");
+DOMAINS.forEach((dom,di)=>{
+  const det=document.createElement("details"); det.className="domain"; det.open = di===0;
+  det.innerHTML = `<summary><span>${dom.name}</span><span class="dprog" id="dprog-${di}"></span></summary>`;
+  dom.controls.forEach((c,ci)=>{
+    const id=`${di}-${ci}`, saved=state.ctl[id]||{};
+    const div=document.createElement("div");
+    div.className="ctl r-"+(saved.r||"U"); div.id="ctl-"+id;
+    div.innerHTML=`
+      <div class="ctl-title">${c[0]}</div>
+      <div class="ctl-q"><strong>Ask:</strong> ${c[1]}</div>
+      <div class="ctl-ev"><strong>Evidence expected:</strong> ${c[2]}</div>
+      <div class="ctl-row">
+        <select data-id="${id}" class="rate">${RATINGS.map(r=>`<option value="${r[0]}" ${(saved.r||"U")===r[0]?"selected":""}>${r[1]}</option>`).join("")}</select>
+        <textarea data-id="${id}" class="ev" placeholder="Evidence reference & assessor notes (required for any rating)">${saved.n||""}</textarea>
+      </div>`;
+    det.appendChild(div);
+  });
+  ctlEl.appendChild(det);
+});
+ctlEl.addEventListener("change",e=>{
+  if(e.target.classList.contains("rate")){
+    const id=e.target.dataset.id; state.ctl[id]=state.ctl[id]||{}; state.ctl[id].r=e.target.value;
+    document.getElementById("ctl-"+id).className="ctl r-"+e.target.value;
+    save(); computeAll();
+  }
+});
+ctlEl.addEventListener("input",e=>{
+  if(e.target.classList.contains("ev")){
+    const id=e.target.dataset.id; state.ctl[id]=state.ctl[id]||{}; state.ctl[id].n=e.target.value; save();
+  }
+});
+
+/* ---------------- Persist simple fields ---------------- */
+document.querySelectorAll("[data-persist]").forEach(el=>{
+  if(state.fields[el.id]!==undefined) el.value=state.fields[el.id];
+  el.addEventListener("input",()=>{ state.fields[el.id]=el.value; save(); computeAll(); });
+});
+
+function save(){ localStorage.setItem(store.k, JSON.stringify(state)); }
+
+/* ---------------- Breadcrumb / progress bar ---------------- */
+const CRUMBS = [
+  ["sec-id","1 · Identify"],
+  ["sec-intake","2 · Intake & inherent risk"],
+  ["sec-controls","3 · Control review"],
+  ["sec-summary","4 · Residual & findings"]
+];
+const crumbsEl = document.getElementById("crumbs");
+CRUMBS.forEach(([sec,label])=>{
+  const b=document.createElement("div");
+  b.className="crumb"; b.id="crumb-"+sec; b.setAttribute("role","button"); b.tabIndex=0;
+  b.innerHTML=`<span class="crumb-label">${label}</span><span class="crumb-status" id="crumbst-${sec}">—</span>`;
+  const go=()=>document.getElementById(sec).scrollIntoView({behavior:"smooth",block:"start"});
+  b.addEventListener("click",go);
+  b.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(); });
+  crumbsEl.appendChild(b);
+});
+function setCrumb(sec,status,done){
+  document.getElementById("crumbst-"+sec).textContent=status;
+  document.getElementById("crumb-"+sec).classList.toggle("done",!!done);
+}
+function updateActiveCrumb(){
+  let active=CRUMBS[0][0];
+  CRUMBS.forEach(([sec])=>{
+    const el=document.getElementById(sec);
+    if(el && el.getBoundingClientRect().top <= 140) active=sec;
+  });
+  CRUMBS.forEach(([sec])=>document.getElementById("crumb-"+sec).classList.toggle("active",sec===active));
+}
+window.addEventListener("scroll",updateActiveCrumb,{passive:true});
+
+/* ---------------- Computation ---------------- */
+function inherentTier(){
+  let sum=0, answered=0, max=0;
+  INTAKE.forEach(it=>{
+    max += Math.max(...it.opts.map(o=>o[1]));
+    const v=state.intake[it.id];
+    if(v!=="" && v!==undefined){ sum += it.opts[v][1]; answered++; }
+  });
+  if(answered < INTAKE.length) return {tier:null, sum, answered};
+  const pct=sum/max;
+  return {tier: pct>=0.55 ? "HIGH" : pct>=0.30 ? "MEDIUM" : "LOW", sum, max, pct, answered};
+}
+
+function computeAll(){
+  /* Inherent */
+  const ih=inherentTier();
+  const tb=document.getElementById("tier-badge"), tr=document.getElementById("tier-rationale");
+  if(!ih.tier){ tb.className="tier tier-none"; tb.textContent=`Not yet rated (${ih.answered}/${INTAKE.length} answered)`; tr.hidden=true; }
+  else{
+    tb.className="tier tier-"+ih.tier; tb.textContent="Inherent: "+ih.tier;
+    tr.hidden=false;
+    tr.innerHTML=`<strong>Inherent risk: ${ih.tier}</strong> — score ${ih.sum}/${ih.max} (${Math.round(ih.pct*100)}%). This reflects the risk of the use case <em>before</em> controls. Assessment depth should be proportionate: HIGH ⇒ all controls with evidence; MEDIUM ⇒ all controls, evidence on key domains; LOW ⇒ key domains at minimum.`;
+  }
+
+  /* Controls rollup */
+  let tot=0, rated=0, counts={E:0,NI:0,IN:0,M:0,NA:0};
+  const dsBody=document.querySelector("#domain-summary tbody"); dsBody.innerHTML="";
+  let keyDomainGap=false;
+  DOMAINS.forEach((dom,di)=>{
+    let d={E:0,NI:0,IN:0,M:0,NA:0,U:0};
+    dom.controls.forEach((c,ci)=>{
+      tot++;
+      const r=(state.ctl[`${di}-${ci}`]||{}).r||"U";
+      d[r]++; if(r!=="U"){rated++; counts[r]++;}
+    });
+    if(dom.key && (d.IN+d.M)>0) keyDomainGap=true;
+    const assessed=dom.controls.length-d.U-d.NA;
+    document.getElementById("dprog-"+di).textContent=`${dom.controls.length-d.U}/${dom.controls.length} rated`;
+    dsBody.insertAdjacentHTML("beforeend",
+      `<tr><td>${dom.name}</td><td>${assessed<0?0:assessed}</td><td>${d.E}</td><td>${d.NI}</td><td>${d.IN+d.M}</td><td>${d.NA}</td></tr>`);
+  });
+  document.getElementById("ctl-progress").textContent=`${rated}/${tot} controls rated`;
+
+  /* Findings */
+  const fBody=document.querySelector("#findings tbody"); fBody.innerHTML="";
+  let fn=1;
+  DOMAINS.forEach((dom,di)=>{
+    dom.controls.forEach((c,ci)=>{
+      const s=state.ctl[`${di}-${ci}`]||{}; const r=s.r;
+      if(r==="IN"||r==="M"||r==="NI"){
+        let sev = (r==="NI") ? "Low" : (dom.key || ih.tier==="HIGH") ? "High" : "Medium";
+        fBody.insertAdjacentHTML("beforeend",
+         `<tr><td>F${fn++}</td><td><span class="pill sev-${sev}">${sev}</span></td><td>${dom.name.replace(/^\d+ · /,"")}</td><td>${c[0]} — rated <strong>${r==="NI"?"Needs improvement":r==="IN"?"Ineffective":"Missing"}</strong></td><td>${(s.n||"").replace(/</g,"&lt;")}</td></tr>`);
+      }
+    });
+  });
+  if(fn===1) fBody.innerHTML=`<tr><td colspan="5" style="color:var(--muted)">No findings yet — findings appear automatically when controls are rated Needs improvement, Ineffective, or Missing.</td></tr>`;
+
+  /* Residual */
+  const rb=document.getElementById("residual-badge"), rr=document.getElementById("residual-rationale");
+  const assessedCt=counts.E+counts.NI+counts.IN+counts.M;
+  if(!ih.tier || assessedCt===0){
+    rb.className="tier tier-none"; rb.textContent="Pending";
+    rr.hidden = true; updateCrumbs(ih, rated, tot, null); return;
+  }
+  const score=(counts.E + 0.5*counts.NI)/assessedCt; // control effectiveness 0..1
+  const order=["LOW","MEDIUM","HIGH"];
+  let idx=order.indexOf(ih.tier);
+  let expl;
+  if(score>=0.8 && !keyDomainGap){ idx=Math.max(0,idx-1); expl="Strong, evidenced control environment (≥80% effectiveness, no gaps in key domains) reduces residual risk one tier below inherent."; }
+  else if(score>=0.5){ expl="Partially effective control environment holds residual risk at the inherent tier."; }
+  else { idx=Math.min(2,idx+ (ih.tier==="HIGH"?0:1)); expl="Weak control effectiveness (<50%) leaves residual risk at or above the inherent tier."; }
+  if(keyDomainGap && idx===0){ idx=1; }
+  if(keyDomainGap) expl+=" Ineffective/Missing controls exist in a key domain (Model Risk & Validation or Governance) — residual risk cannot be rated Low while these remain open.";
+  const res=order[idx];
+  rb.className="tier tier-"+res; rb.textContent="Residual: "+res;
+  rr.hidden=false;
+  rr.innerHTML=`<strong>Residual risk: ${res}</strong> — inherent ${ih.tier}, control effectiveness ${(score*100).toFixed(0)}% across ${assessedCt} assessed controls (${counts.NA} N/A). ${expl} <em>The computed rating is an input to assessor judgment, not a substitute for it — document any override in the memo.</em>`;
+  updateCrumbs(ih, rated, tot, res);
+}
+
+function updateCrumbs(ih, rated, tot, res){
+  const idDone = !!(state.fields["uc-name"] && state.fields["uc-bu"]);
+  setCrumb("sec-id", idDone ? "complete" : "fill in details", idDone);
+  const intakeDone = ih && ih.tier;
+  setCrumb("sec-intake", intakeDone ? "Inherent: "+ih.tier : `${ih?ih.answered:0}/${INTAKE.length} answered`, intakeDone);
+  const r = rated||0, t = tot||0;
+  setCrumb("sec-controls", `${r}/${t} rated`, t>0 && r===t);
+  const rec = state.fields["rec"];
+  setCrumb("sec-summary", res ? ("Residual: "+res+(rec?" · "+rec:"")) : "pending", !!(res&&rec));
+  updateActiveCrumb();
+}
+
+/* ---------------- Export / reset ---------------- */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({exported:new Date().toISOString(), state, framework:"LLM Use-Case Risk Assessment v1.0"},null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=(state.fields["uc-name"]||"llm-risk-assessment").replace(/[^a-z0-9-]+/gi,"-").toLowerCase()+".json";
+  a.click();
+}
+function resetAll(){
+  if(confirm("Clear the entire assessment? This cannot be undone.")){
+    localStorage.removeItem(store.k); location.reload();
+  }
+}
+computeAll();
+</script>
+</body>
+</html>
