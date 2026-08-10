@@ -40,7 +40,7 @@ A checked box is not a control. *Evidence* of a tested control is a control.
 Control ratings are aggregated against the inherent tier to produce a **residual risk rating** and a findings register: each gap gets a severity, a required action, and an owner.
 
 ### Step 4 — Effective challenge memo
-The assessment concludes in a written memo — the core second-line work product: scope, methodology, inherent rating, key findings, residual rating, and a clear recommendation (*approve / approve with conditions / do not approve*). "Effective challenge" — critical analysis by objective, qualified parties with authority to influence outcomes — is the standard set by [SR 11-7](https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm).
+The assessment concludes in a written memo — the core second-line work product: scope, methodology, inherent rating, key findings, residual rating, and a clear recommendation (*approve / approve with conditions / do not approve*). "Effective challenge" — critical analysis by objective, qualified parties with authority to influence outcomes — is the standard set by [SR 11-7](https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm) (2011) and carried forward in [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm), the revised interagency model risk guidance that superseded it in April 2026.
 
 ### Step 5 — Ongoing monitoring triggers
 Approval is a point-in-time judgment. The memo defines re-assessment triggers: model/version changes, scope expansion, new data sources, drift alerts, incident thresholds.
@@ -51,7 +51,7 @@ Approval is a point-in-time judgment. The memo defines re-assessment triggers: m
 
 | # | Domain | Example controls | Primary anchors |
 |---|---|---|---|
-| 1 | **Model Risk & Validation** | Hallucination mitigation, evaluation benchmarks, drift detection, versioning & rollback, model cards | SR 11-7; FHFA AB 2013-07 & AB 2022-03 (model risk); FHFA AB 2022-02 |
+| 1 | **Model Risk & Validation** | Hallucination mitigation, evaluation benchmarks, drift detection, versioning & rollback, model cards | SR 26-2 (successor to SR 11-7); FHFA AB 2013-07 & AB 2022-03 (model risk); FHFA AB 2022-02 |
 | 2 | **Data Risk & Privacy** | Sensitive data handling, retention/deletion, knowledge-base integrity, audit logging | GLBA; GDPR (where applicable); FHFA AB 2022-02 (data risk) |
 | 3 | **Security & Resilience** | Prompt injection & jailbreak testing, red-teaming, output encoding, secrets management, rate limiting, fallback | OWASP Top 10 for LLM Applications; NIST AI RMF |
 | 4 | **Third-Party & Vendor Risk** | Model-provider dependency, vendor lock-in, external data/technology due diligence | Interagency Guidance on Third-Party Relationships (2023); FDIC FIL-47-2021 |
@@ -94,7 +94,7 @@ The worked example is a fictionalized composite inspired by open-source SEC-fili
 
 **Regulatory & framework references**
 
-- Federal Reserve, [SR 11-7: Guidance on Model Risk Management](https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm) (2011)
+- Federal Reserve / OCC / FDIC, [SR 26-2: Revised Guidance on Model Risk Management](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm) (2026), superseding [SR 11-7](https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm) (2011)
 - FHFA, [AB 2022-02: Artificial Intelligence/Machine Learning Risk Management](https://www.fhfa.gov/advisory-bulletin/ab-2022-02) (2022, rev. 2025)
 - FHFA, AB 2013-07: Model Risk Management Guidance, and AB 2022-03: Supplemental Guidance
 - NIST, [AI Risk Management Framework 1.0](https://www.nist.gov/itl/ai-risk-management-framework) and [AI 600-1: Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)

@@ -68,7 +68,7 @@ This assessment is void upon: change of generation or embedding model; expansion
 
 ## 9. Effective challenge statement
 
-This assessment was performed independently of the developing team, with full access to repositories, configuration, and personnel. Challenge was raised on the sufficiency of citation grounding as a hallucination control; the first line initially considered the grounding design sufficient without a test harness. Following discussion of operating-effectiveness requirements under SR 11-7 principles, the first line accepted F1 and committed to the evaluation harness on its existing roadmap, accelerated. No unresolved disagreements remain; escalation was not required.
+This assessment was performed independently of the developing team, with full access to repositories, configuration, and personnel. Challenge was raised on the sufficiency of citation grounding as a hallucination control; the first line initially considered the grounding design sufficient without a test harness. Following discussion of operating-effectiveness requirements under model-risk effective-challenge principles (SR 26-2, formerly SR 11-7), the first line accepted F1 and committed to the evaluation harness on its existing roadmap, accelerated. No unresolved disagreements remain; escalation was not required.
 
 ---
 *Assessor: ______________________  Date: ________*
