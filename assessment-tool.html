@@ -5,46 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM Use-Case Risk Assessment — Second-Line Tool</title>
 <meta name="description" content="Interactive second-line-of-defense assessment tool for business-unit LLM use cases: inherent risk tiering, control adequacy review with evidence capture, residual risk and findings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root {
-    --bg:#fbfbfa; --card:#ffffff; --border:#e3e2de; --ink:#1a1a18; --muted:#6b6a66;
-    --navy:#1f3a5f; --navy-light:#eef2f8;
+    --bg:#f7f5f1; --card:#ffffff; --border:#e8e5df; --ink:#16150f; --muted:#75726a;
+    --navy:#2244cc; --navy-light:#eef1fd;
     --high:#b3402f; --high-bg:#faeae7; --med:#a8730a; --med-bg:#faf3e3; --low:#3e7a4e; --low-bg:#eaf3ec;
-    --radius:10px;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(22,21,15,.05);
+    --shadow-hover:0 10px 30px -12px rgba(22,21,15,.18);
   }
-  body { font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.55; }
-  .wrap { max-width:920px; margin:0 auto; padding:40px 24px 80px; }
-  header.hero { border-bottom:3px double var(--border); padding-bottom:24px; margin-bottom:32px; }
-  .kicker { font-family:Helvetica,Arial,sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--navy); font-weight:700; }
-  h1 { font-size:30px; font-weight:700; margin:6px 0 8px; }
-  .sub { color:var(--muted); font-size:16px; max-width:680px; }
-  h2 { font-size:21px; margin:0 0 4px; }
-  h3 { font-family:Helvetica,Arial,sans-serif; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--navy); margin:26px 0 10px; }
-  .step { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:26px 28px; margin-bottom:26px; }
-  .stepnum { font-family:Helvetica,Arial,sans-serif; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
+  body { font-family:'Inter',-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:940px; margin:0 auto; padding:56px 28px 96px; }
+  header.hero { padding-bottom:36px; margin-bottom:8px; }
+  .kicker { display:inline-block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--navy); font-weight:700; background:var(--navy-light); padding:6px 14px; border-radius:99px; margin-bottom:18px; }
+  h1 { font-family:'Fraunces',Georgia,serif; font-size:46px; line-height:1.08; font-weight:700; letter-spacing:-.01em; margin:0 0 16px; }
+  .sub { color:var(--muted); font-size:17px; max-width:660px; }
+  h2 { font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:30px 0 12px; }
+  .step { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:32px 34px; margin-bottom:28px; box-shadow:var(--shadow); }
+  .stepnum { font-size:11px; font-weight:800; color:var(--navy); letter-spacing:.14em; text-transform:uppercase; }
   .stephead { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
   .note { font-size:14px; color:var(--muted); margin-bottom:14px; }
-  label { display:block; font-family:Helvetica,Arial,sans-serif; font-size:13px; font-weight:600; margin:14px 0 4px; }
+  label { display:block; font-size:13px; font-weight:600; margin:14px 0 5px; }
   input[type=text], textarea, select {
-    width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px;
-    font-family:Helvetica,Arial,sans-serif; font-size:14px; background:#fff; color:var(--ink);
+    width:100%; padding:10px 13px; border:1px solid var(--border); border-radius:10px;
+    font-family:'Inter',sans-serif; font-size:14px; background:#fcfbf9; color:var(--ink); transition:border-color .15s, box-shadow .15s;
   }
   textarea { resize:vertical; min-height:44px; }
-  select:focus, input:focus, textarea:focus { outline:2px solid var(--navy-light); border-color:var(--navy); }
+  select:focus, input:focus, textarea:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px var(--navy-light); }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
   @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
-  .tier, .pill { display:inline-block; font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:13px; padding:4px 14px; border-radius:99px; }
+  .tier, .pill { display:inline-block; font-weight:700; font-size:13px; padding:5px 16px; border-radius:99px; }
   .tier-HIGH, .sev-High { background:var(--high-bg); color:var(--high); }
   .tier-MEDIUM, .sev-Medium { background:var(--med-bg); color:var(--med); }
   .tier-LOW, .sev-Low { background:var(--low-bg); color:var(--low); }
   .tier-none { background:#eee; color:var(--muted); }
-  .domain { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:14px; background:var(--card); overflow:hidden; }
-  .domain summary { cursor:pointer; padding:14px 18px; font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--navy-light); list-style:none; }
+  .domain { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:16px; background:var(--card); overflow:hidden; box-shadow:var(--shadow); transition:box-shadow .2s; }
+  .domain:hover { box-shadow:var(--shadow-hover); }
+  .domain summary { cursor:pointer; padding:18px 22px; font-weight:700; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:10px; list-style:none; }
+  .domain summary::after { content:"+"; font-size:20px; font-weight:500; color:var(--muted); margin-left:8px; }
+  .domain[open] summary::after { content:"–"; }
   .domain summary::-webkit-details-marker { display:none; }
-  .domain .dprog { font-weight:400; font-size:12px; color:var(--muted); }
-  .ctl { padding:16px 18px; border-top:1px solid var(--border); }
-  .ctl-title { font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:14px; }
+  .domain .dprog { font-weight:500; font-size:12px; color:var(--muted); background:var(--bg); padding:4px 12px; border-radius:99px; margin-left:auto; }
+  .ctl { padding:18px 22px; border-top:1px solid var(--border); }
+  .ctl-title { font-weight:700; font-size:14px; }
   .ctl-q { font-size:14px; margin:4px 0 2px; }
   .ctl-ev { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:8px; }
   .ctl-row { display:grid; grid-template-columns:210px 1fr; gap:10px; align-items:start; }
@@ -54,20 +61,24 @@
   .r-IN, .r-M { border-left:4px solid var(--high); }
   .r-NA { border-left:4px solid #bbb; }
   .r-U { border-left:4px solid transparent; }
-  table { width:100%; border-collapse:collapse; font-family:Helvetica,Arial,sans-serif; font-size:13px; margin:10px 0 4px; }
-  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 4px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
   th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-  .btn { font-family:Helvetica,Arial,sans-serif; font-size:14px; font-weight:600; padding:9px 18px; border-radius:7px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; margin:4px 8px 4px 0; }
-  .btn.ghost { background:#fff; color:var(--navy); }
-  .rationale { background:var(--navy-light); border-radius:8px; padding:14px 16px; font-size:14px; margin-top:10px; }
-  .crumbs { position:sticky; top:0; z-index:20; display:flex; gap:8px; padding:10px 0 12px; background:var(--bg); border-bottom:1px solid var(--border); margin-bottom:26px; font-family:Helvetica,Arial,sans-serif; }
-  .crumb { flex:1; text-align:center; padding:7px 4px 6px; border:1px solid var(--border); border-radius:8px; background:#fff; cursor:pointer; color:var(--muted); transition:all .15s; }
+  .btn { font-family:'Inter',sans-serif; font-size:14px; font-weight:600; padding:11px 24px; border-radius:99px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; margin:4px 10px 4px 0; transition:transform .12s, box-shadow .12s; }
+  .btn:hover { transform:translateY(-1px); box-shadow:var(--shadow-hover); }
+  .btn.ghost { background:transparent; color:var(--ink); }
+  .rationale { background:var(--navy-light); border-radius:14px; padding:16px 20px; font-size:14px; margin-top:12px; }
+  .crumbs { position:sticky; top:0; z-index:20; display:flex; gap:10px; padding:14px 0; background:var(--bg); margin-bottom:28px; }
+  .crumb { flex:1; text-align:center; padding:9px 6px 8px; border:1px solid var(--border); border-radius:99px; background:var(--card); cursor:pointer; color:var(--muted); transition:all .18s; box-shadow:var(--shadow); }
+  .crumb:hover { transform:translateY(-1px); box-shadow:var(--shadow-hover); }
   .crumb-label { font-size:12px; font-weight:700; display:block; }
   .crumb-status { font-size:11px; display:block; margin-top:1px; }
-  .crumb.active { border-color:var(--navy); background:var(--navy-light); color:var(--navy); box-shadow:0 1px 3px rgba(31,58,95,.15); }
+  .crumb.active { border-color:var(--ink); background:var(--ink); color:#fff; }
+  .crumb.active .crumb-status { color:rgba(255,255,255,.7); }
   .crumb.done .crumb-status::before { content:"✓ "; color:var(--low); font-weight:700; }
+  .crumb.active.done .crumb-status::before { color:#7fd6a0; }
   @media (max-width:640px){ .crumb-status { display:none; } }
-  footer { margin-top:40px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:16px; }
+  footer { margin-top:48px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:20px; }
   footer a { color:var(--navy); }
   @media print {
     .btn, .noprint { display:none !important; }
